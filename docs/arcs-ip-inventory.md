@@ -19,6 +19,8 @@ source-code dependency list.
 | SDIO | FTSDC021 | Faraday | Faraday SD/SDIO/MMC controller. | Prefer existing FTSDC021 knowledge in RTOS trees; keep board clocks, reset, and DMA glue local. |
 | SD/SDIO/MMC | FTSDC021 | Faraday | Version string observed as `001.20131112`. | Treat SDIO and SD/MMC as one IP family unless register differences require a split. |
 | USB | Mentor MUSB | Siemens EDA | Mentor MUSBMHDRC; TI is a major licensed user. | Reuse MUSB controller support where available; keep PHY, clocks, and board mode selection separate. |
+| System timer | Nuclei timer | Nuclei | 32-bit counter and compare path used by the Zephyr kernel clock. | Keep the HAL helper minimal and let Zephyr own tick accounting and interrupt policy. |
+| Watchdog | ATCWDT200-style watchdog | Andes | Magic write-enable and restart keys with staged interrupt/reset timing. | Keep register configuration and feed helpers in HAL; keep timeout policy in RTOS wrappers. |
 | BLE | RivieraWaves BLE | CEVA / RivieraWaves | BLE controller stack-facing block. | Keep out of the baseline HAL until transport, firmware, and controller ownership are defined. |
 | BT Classic | RivieraWaves BT | CEVA / RivieraWaves | Classic Bluetooth block. | Keep optional; avoid mixing wireless stack policy into HAL core. |
 | WiFi MAC | RivieraWaves WiFi | CEVA / RivieraWaves | WiFi MAC block. | Keep optional; model firmware loading and host interface outside HAL core. |

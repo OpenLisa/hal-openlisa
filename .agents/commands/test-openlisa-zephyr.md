@@ -52,3 +52,32 @@ west build -b listenai_venusa_evb zephyr/samples/hello_world -d <build-dir> --pr
 ## Expected Result
 
 两个 board 的 `hello_world` 构建均通过，并生成 `zephyr/zephyr.elf`。
+
+## Watchdog Smoke
+
+验证 ARCS watchdog devicetree binding、Zephyr wrapper 和 HAL watchdog helper
+是否可构建：
+
+```sh
+west build -b listenai_arcs_evb modules/hal/openlisa/tests/zephyr/watchdog_smoke -d <build-dir> --pristine=always
+```
+
+## Expected Result
+
+构建通过，OpenLISA watchdog wrapper 并入 Zephyr `drivers__watchdog`，同时生成
+`modules/hal_openlisa/libopenlisa_hal.a`。该 smoke 不启动 watchdog timeout。
+
+## Timer/Watchdog Hardware Validation
+
+在 ARCS 实板上验证 Zephyr system timer tick、watchdog feed 和 watchdog reset：
+
+```sh
+west build -b listenai_arcs_evb modules/hal/openlisa/tests/zephyr/timer_watchdog_hw -d <build-dir> --pristine=always
+cskburn -s /dev/ttyACM0 -b 3000000 -C arcs 0x0 <build-dir>/zephyr/zephyr.bin
+```
+
+## Expected Result
+
+UART 日志应包含多次 `TIMER HW PASS`、`WATCHDOG HW FEED PASS` 和
+`WATCHDOG HW RESET ARMED`，随后再次出现 Zephyr boot banner。验证完成后应刷回
+非 watchdog 镜像，避免开发板持续复位循环。

@@ -70,10 +70,10 @@ CONFIG_OPENLISA_HAL_VENUSA=y
 The HAL should not call Zephyr APIs directly from SoC driver code. Use
 `openlisa_platform_*()` wrappers so the same driver can be reused by NuttX.
 
-Current Zephyr coverage includes ARCS boot, system timer, UART polling, GPIO
-basic I/O, GPIO interrupt callbacks, and GPIO clock/IOMUX setup through HAL
-helpers. New peripheral work should land for ARCS first, then be extended to
-VenusA when the shared HAL shape is stable.
+Current Zephyr coverage includes ARCS boot, system timer through HAL helpers,
+UART polling, GPIO basic I/O, GPIO interrupt callbacks, GPIO clock/IOMUX setup,
+and an ARCS watchdog build smoke path. New peripheral work should land for ARCS
+first, then be extended to VenusA when the shared HAL shape is stable.
 
 ## Standalone Sample
 
@@ -120,6 +120,25 @@ west build -p always -b listenai_arcs_evb tests/zephyr/gpio_loopback -d build/op
 
 The default overlay drives `GPIOA4` and samples `GPIOA5`; connect `GPIOA4` to
 `GPIOA5` or provide a board-specific overlay with another accessible pin pair.
+
+ARCS watchdog build smoke test:
+
+```sh
+west build -p always -b listenai_arcs_evb tests/zephyr/watchdog_smoke -d build/openlisa_arcs_wdt_smoke
+```
+
+The watchdog smoke test enables the devicetree node and compiles the Zephyr
+driver, but does not start the watchdog timeout.
+
+ARCS timer/watchdog hardware validation:
+
+```sh
+west build -p always -b listenai_arcs_evb tests/zephyr/timer_watchdog_hw -d build/openlisa_arcs_timer_wdt_hw
+```
+
+This validation image checks Zephyr system timer sleep/cycle progress, feeds the
+watchdog several times, then intentionally stops feeding it to verify hardware
+reset. Flash a non-watchdog image after the capture to stop the reset loop.
 
 ## Source Hygiene
 

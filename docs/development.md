@@ -36,6 +36,8 @@ change touches shared logic.
 | HAL register logic | Host CTest through `OPENLISA_ENABLE_TESTS=ON`. |
 | GPIO wrapper or binding | Host GPIO/clock/IOMUX tests plus ARCS Zephyr `hello_world` and GPIO loopback builds. |
 | UART polling wrapper | Host UART tests plus Zephyr UART polling sample. |
+| Timer or watchdog HAL | Host timer/watchdog tests plus Zephyr `hello_world` builds for supported boards. |
+| Zephyr watchdog wrapper | Host watchdog tests plus ARCS watchdog smoke build. |
 | Standalone sample | Build `samples/hello_world` and relevant `samples/peripherals/*` samples for `arcs` and `venusa`; flash hardware when available. |
 | Image header tooling | Python syntax check and binary comparison against the reference algorithm. |
 | Zephyr integration | Build Zephyr `hello_world` for both supported boards. |
@@ -82,6 +84,25 @@ west build -p always -b listenai_arcs_evb tests/zephyr/gpio_loopback -d build/op
 Default wiring is `GPIOA4` output to `GPIOA5` input. Override
 `out-gpios`/`in-gpios` in an overlay when using another board revision or
 fixture.
+
+ARCS watchdog build smoke test:
+
+```sh
+west build -p always -b listenai_arcs_evb tests/zephyr/watchdog_smoke -d build/openlisa_arcs_wdt_smoke
+```
+
+The smoke application checks that the watchdog device can be instantiated. It
+does not call `wdt_setup()`, so it does not intentionally reset the board.
+
+ARCS timer/watchdog hardware validation:
+
+```sh
+west build -p always -b listenai_arcs_evb tests/zephyr/timer_watchdog_hw -d build/openlisa_arcs_timer_wdt_hw
+```
+
+This image performs real watchdog reset validation. After recording the UART
+log, flash a normal non-watchdog image so the board does not stay in a reset
+loop.
 
 ## ARCS Driver Focus
 
