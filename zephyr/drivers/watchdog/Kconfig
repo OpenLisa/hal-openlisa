@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config WDT_OPENLISA
+	bool "OpenLISA watchdog driver"
+	default y
+	depends on WATCHDOG
+	depends on DT_HAS_LISTENAI_OPENLISA_WATCHDOG_ENABLED
+	select HAS_WDT_DISABLE_AT_BOOT
+	help
+	  Enable the Zephyr watchdog driver for OpenLISA watchdog controllers.

@@ -33,6 +33,7 @@ if(DEFINED ZEPHYR_BASE)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_ZEPHYR_PORT port/zephyr)
   add_subdirectory_ifdef(CONFIG_GPIO_OPENLISA zephyr/drivers/gpio)
   add_subdirectory_ifdef(CONFIG_UART_OPENLISA zephyr/drivers/serial)
+  add_subdirectory_ifdef(CONFIG_WDT_OPENLISA zephyr/drivers/watchdog)
   return()
 endif()
 

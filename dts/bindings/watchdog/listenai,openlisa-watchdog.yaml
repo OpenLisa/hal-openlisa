@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: OpenLISA watchdog timer
+
+compatible: "listenai,openlisa-watchdog"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  clock-frequency:
+    type: int
+    required: true
+    description: Watchdog counter clock frequency in Hz.
+
+  clock-source:
+    type: string
+    required: true
+    enum:
+      - "32k"
+      - "apb"
+    description: Watchdog clock source selected in the control register.
