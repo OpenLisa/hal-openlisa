@@ -25,3 +25,15 @@ CONFIG_OPENLISA_HAL_VENUSA=y
 ## Expected Result
 
 Zephyr build 通过，并生成 `modules/hal_openlisa/libopenlisa_hal.a`。
+
+## UART Polling Wrapper
+
+验证 Zephyr serial polling wrapper 与 devicetree binding：
+
+```sh
+west build -b native_sim modules/hal/openlisa/tests/zephyr/uart_polling -d <build-dir> --pristine=always
+```
+
+## Expected Result
+
+Zephyr build 通过，并生成 `modules/hal_openlisa/zephyr/drivers/serial/libopenlisa_uart_driver.a`。

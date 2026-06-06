@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config UART_OPENLISA
+	bool "OpenLISA UART polling driver"
+	default y
+	depends on SERIAL
+	depends on DT_HAS_LISTENAI_OPENLISA_UART_ENABLED
+	select SERIAL_HAS_DRIVER
+	help
+	  Enable the Zephyr UART polling driver for OpenLISA UART controllers.

@@ -44,5 +44,6 @@ config OPENLISA_HAL_ZEPHYR_PORT_INIT_PRIORITY
 
 rsource "soc/arcs/Kconfig"
 rsource "soc/venusa/Kconfig"
+rsource "zephyr/drivers/serial/Kconfig"
 
 endif # OPENLISA_HAL

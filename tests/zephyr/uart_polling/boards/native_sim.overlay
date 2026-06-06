@@ -1,0 +1,11 @@
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	openlisa_uart0: serial@10000000 {
+		compatible = "listenai,openlisa-uart";
+		reg = <0x10000000 0x1000>;
+		current-speed = <115200>;
+		status = "okay";
+	};
+};

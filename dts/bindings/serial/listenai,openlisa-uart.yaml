@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: LISTENAI OpenLISA UART controller
+
+compatible: "listenai,openlisa-uart"
+
+include: uart-controller.yaml
+
+properties:
+  reg:
+    required: true
+
+  current-speed:
+    required: true

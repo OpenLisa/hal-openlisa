@@ -26,6 +26,7 @@ if(DEFINED ZEPHYR_BASE)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_ARCS soc/arcs)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_VENUSA soc/venusa)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_ZEPHYR_PORT port/zephyr)
+  add_subdirectory_ifdef(CONFIG_UART_OPENLISA zephyr/drivers/serial)
   return()
 endif()
 
