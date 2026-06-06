@@ -11,6 +11,7 @@ if(DEFINED ZEPHYR_BASE)
   zephyr_library_sources(
     src/openlisa_hal.c
     src/openlisa_platform.c
+    src/openlisa_uart.c
   )
 
   zephyr_library_compile_definitions_ifdef(
@@ -37,6 +38,7 @@ set_property(CACHE OPENLISA_SOC PROPERTY STRINGS "" arcs venusa)
 add_library(openlisa_hal STATIC
   src/openlisa_hal.c
   src/openlisa_platform.c
+  src/openlisa_uart.c
 )
 target_include_directories(openlisa_hal PUBLIC include)
 
@@ -48,4 +50,10 @@ elseif(OPENLISA_SOC STREQUAL "venusa")
   add_subdirectory(soc/venusa)
 elseif(NOT OPENLISA_SOC STREQUAL "")
   message(FATAL_ERROR "Unsupported OPENLISA_SOC='${OPENLISA_SOC}'")
+endif()
+
+option(OPENLISA_ENABLE_TESTS "Build OpenLISA host tests" OFF)
+if(OPENLISA_ENABLE_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
 endif()

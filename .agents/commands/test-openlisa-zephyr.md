@@ -1,0 +1,27 @@
+# test-openlisa-zephyr
+
+运行 OpenLISA HAL 的 Zephyr module 构建验证。该命令验证 Kconfig、CMake module 发现和 `openlisa_hal` 静态库编译。
+
+## Command
+
+```sh
+west build -b native_sim zephyr/samples/hello_world -d <build-dir> --pristine=always -- -DEXTRA_CONF_FILE=<conf-file>
+```
+
+`<conf-file>` 至少包含：
+
+```conf
+CONFIG_OPENLISA_HAL=y
+CONFIG_OPENLISA_HAL_ARCS=y
+```
+
+或：
+
+```conf
+CONFIG_OPENLISA_HAL=y
+CONFIG_OPENLISA_HAL_VENUSA=y
+```
+
+## Expected Result
+
+Zephyr build 通过，并生成 `modules/hal_openlisa/libopenlisa_hal.a`。
