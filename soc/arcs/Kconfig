@@ -5,7 +5,7 @@ if OPENLISA_HAL_ARCS
 
 config OPENLISA_HAL_ARCS_CORE_ID
 	int "ARCS core id"
-	default 1
+	default 0
 	range 0 1
 	help
 	  Logical ARCS core id used by shared HAL code. Use 0 for AP and 1 for
