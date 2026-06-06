@@ -69,9 +69,10 @@ CONFIG_OPENLISA_HAL_VENUSA=y
 The HAL should not call Zephyr APIs directly from SoC driver code. Use
 `openlisa_platform_*()` wrappers so the same driver can be reused by NuttX.
 
-Current Zephyr coverage includes ARCS boot, system timer, UART polling, and
-GPIO basic I/O wiring. New peripheral work should land for ARCS first, then be
-extended to VenusA when the shared HAL shape is stable.
+Current Zephyr coverage includes ARCS boot, system timer, UART polling, GPIO
+basic I/O, GPIO interrupt callbacks, and GPIO clock/IOMUX setup through HAL
+helpers. New peripheral work should land for ARCS first, then be extended to
+VenusA when the shared HAL shape is stable.
 
 ## Standalone Sample
 
@@ -99,6 +100,15 @@ ctest --test-dir build/host-tests --output-on-failure
 ```
 
 Reusable command recipes are stored in `.agents/commands/`.
+
+ARCS GPIO loopback smoke test:
+
+```sh
+west build -p always -b listenai_arcs_evb tests/zephyr/gpio_loopback -d build/openlisa_arcs_gpio_loopback
+```
+
+The default overlay drives `GPIOA4` and samples `GPIOA5`; connect `GPIOA4` to
+`GPIOA5` or provide a board-specific overlay with another accessible pin pair.
 
 ## Source Hygiene
 

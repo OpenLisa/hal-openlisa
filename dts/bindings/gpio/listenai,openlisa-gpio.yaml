@@ -10,8 +10,27 @@ properties:
   reg:
     required: true
 
+  reg-names:
+    description: |
+      Use "gpio" for the GPIO controller register block. Optional
+      "clock_cfg", "pinmux", and "aon_pinmux" blocks let integration
+      code enable the peripheral clock and select GPIO pad functions before
+      configuring pins.
+
   interrupts:
     required: true
+
+  clock-gate-mask:
+    type: int
+    description: Peripheral clock gate bit mask in PERI_CLK_CFG6.
+
+  pinmux-function:
+    type: int
+    description: Function select value written to GPIO pinmux entries.
+
+  aon-pinmux-function:
+    type: int
+    description: Function select value written to optional AON pinmux entries.
 
   "#gpio-cells":
     const: 2

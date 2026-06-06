@@ -23,21 +23,23 @@ clean HAL plus RTOS integration layer.
 | Boot image | Working | Direct application boot on hart 0. |
 | System timer | Working | Zephyr kernel clock builds for ARCS. |
 | UART polling | Working | Console runs at 115200 baud. |
-| GPIO basic I/O | In progress | HAL helpers, Zephyr binding, and Zephyr wrapper are present. |
+| GPIO basic I/O | Build-verified | HAL helpers, Zephyr binding, and Zephyr wrapper are present. |
+| GPIO interrupt callbacks | Build-verified | Loopback smoke app validates polling and rising-edge callbacks on hardware. |
+| IOMUX helper | Build-verified | Function select and pull mode helpers are covered by host tests. |
+| Clock gate helper | Build-verified | PERI clock gate helper is covered by host tests and used by GPIO. |
 
 ## Driver Order
 
-1. GPIO basic I/O and interrupt callbacks.
-2. IOMUX and pin configuration helpers.
-3. Clock/reset control needed by shared peripheral drivers.
-4. Timers and watchdogs, starting with SP804-compatible dual timer behavior.
-5. Andes IP wrappers for I2C and SPI, plus UART interrupt-driven extensions.
-6. DMA and DMA-backed peripheral paths.
-7. ATCSPI200-derived flash/QSPI paths and Faraday SD/MMC support.
-8. USB MUSB integration after clocks, PHY, and mode selection are clear.
-9. ADC, audio, sensor, and display-oriented peripherals.
-10. Crypto, TRNG, efuse, mailbox, and power-management blocks.
-11. Wireless blocks after transport, firmware loading, and stack boundaries are
+1. Finish GPIO hardware smoke validation on ARCS boards.
+2. Add reset helper coverage needed by shared peripheral drivers.
+3. Timers and watchdogs, starting with SP804-compatible dual timer behavior.
+4. Andes IP wrappers for I2C and SPI, plus UART interrupt-driven extensions.
+5. DMA and DMA-backed peripheral paths.
+6. ATCSPI200-derived flash/QSPI paths and Faraday SD/MMC support.
+7. USB MUSB integration after clocks, PHY, and mode selection are clear.
+8. ADC, audio, sensor, and display-oriented peripherals.
+9. Crypto, TRNG, efuse, mailbox, and power-management blocks.
+10. Wireless blocks after transport, firmware loading, and stack boundaries are
     explicitly defined.
 
 ## Acceptance Criteria

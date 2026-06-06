@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: OpenLISA GPIO loopback smoke-test pins
+
+compatible: "listenai,openlisa-gpio-loopback"
+
+include: base.yaml
+
+properties:
+  out-gpios:
+    type: phandle-array
+    required: true
+
+  in-gpios:
+    type: phandle-array
+    required: true

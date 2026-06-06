@@ -9,8 +9,10 @@ if(DEFINED ZEPHYR_BASE)
 
   zephyr_library_include_directories(include)
   zephyr_library_sources(
+    src/openlisa_clock.c
     src/openlisa_hal.c
     src/openlisa_gpio.c
+    src/openlisa_iomux.c
     src/openlisa_platform.c
     src/openlisa_uart.c
   )
@@ -39,8 +41,10 @@ set(OPENLISA_SOC "" CACHE STRING "OpenLISA SoC family: arcs or venusa")
 set_property(CACHE OPENLISA_SOC PROPERTY STRINGS "" arcs venusa)
 
 add_library(openlisa_hal STATIC
+  src/openlisa_clock.c
   src/openlisa_hal.c
   src/openlisa_gpio.c
+  src/openlisa_iomux.c
   src/openlisa_platform.c
   src/openlisa_uart.c
 )

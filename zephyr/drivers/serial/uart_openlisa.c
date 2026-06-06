@@ -11,6 +11,7 @@
 #include <zephyr/drivers/uart.h>
 #include <zephyr/sys/util.h>
 
+#include <openlisa/iomux.h>
 #include <openlisa/uart.h>
 
 struct uart_openlisa_config {
@@ -172,34 +173,46 @@ static int uart_openlisa_set_config(const struct device *dev,
 	return uart_openlisa_to_errno(openlisa_uart_apply_config(config->regs, &hal_cfg));
 }
 
-static void uart_openlisa_configure_pin(volatile uint32_t *pinmux,
-					uint8_t pin, uint8_t function)
+static int uart_openlisa_configure_pin(volatile uint32_t *pinmux,
+				       uint8_t pin, uint8_t function)
 {
-	uint32_t value;
-
-	value = pinmux[pin];
-	value &= ~0x1fU;
-	value |= function & 0x1fU;
-	pinmux[pin] = value;
+	return uart_openlisa_to_errno(
+		openlisa_iomux_set_function(&pinmux[pin], function));
 }
 
-static void uart_openlisa_configure_pinmux(const struct uart_openlisa_config *config)
+static int uart_openlisa_configure_pinmux(
+	const struct uart_openlisa_config *config)
 {
+	int ret;
+
 	if (!config->pinmux_enabled || (config->pinmux == NULL)) {
-		return;
+		return 0;
 	}
 
 	if (config->aon_pinmux != NULL) {
-		uart_openlisa_configure_pin(config->aon_pinmux, config->rx_pin,
-					    config->aon_pinmux_function);
-		uart_openlisa_configure_pin(config->aon_pinmux, config->tx_pin,
-					    config->aon_pinmux_function);
+		ret = uart_openlisa_configure_pin(config->aon_pinmux,
+						  config->rx_pin,
+						  config->aon_pinmux_function);
+		if (ret < 0) {
+			return ret;
+		}
+
+		ret = uart_openlisa_configure_pin(config->aon_pinmux,
+						  config->tx_pin,
+						  config->aon_pinmux_function);
+		if (ret < 0) {
+			return ret;
+		}
 	}
 
-	uart_openlisa_configure_pin(config->pinmux, config->rx_pin,
-				    config->pinmux_function);
-	uart_openlisa_configure_pin(config->pinmux, config->tx_pin,
-				    config->pinmux_function);
+	ret = uart_openlisa_configure_pin(config->pinmux, config->rx_pin,
+					  config->pinmux_function);
+	if (ret < 0) {
+		return ret;
+	}
+
+	return uart_openlisa_configure_pin(config->pinmux, config->tx_pin,
+					   config->pinmux_function);
 }
 
 static int uart_openlisa_init(const struct device *dev)
@@ -208,7 +221,10 @@ static int uart_openlisa_init(const struct device *dev)
 	struct uart_openlisa_data *data = dev->data;
 	int ret;
 
-	uart_openlisa_configure_pinmux(config);
+	ret = uart_openlisa_configure_pinmux(config);
+	if (ret < 0) {
+		return ret;
+	}
 
 	ret = uart_openlisa_set_config(dev, &data->uart_cfg);
 	if (ret < 0) {

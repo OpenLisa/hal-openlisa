@@ -34,7 +34,7 @@ change touches shared logic.
 | Change Type | Recommended Checks |
 | --- | --- |
 | HAL register logic | Host CTest through `OPENLISA_ENABLE_TESTS=ON`. |
-| GPIO wrapper or binding | Host GPIO tests plus ARCS Zephyr `hello_world` with GPIO enabled. |
+| GPIO wrapper or binding | Host GPIO/clock/IOMUX tests plus ARCS Zephyr `hello_world` and GPIO loopback builds. |
 | UART polling wrapper | Host UART tests plus Zephyr UART polling sample. |
 | Standalone sample | Build `samples/hello_world` for `arcs` and `venusa`; flash hardware when available. |
 | Image header tooling | Python syntax check and binary comparison against the reference algorithm. |
@@ -62,6 +62,16 @@ cmake --build build/hello_venusa
 ```
 
 Reusable command recipes live under `.agents/commands/`.
+
+ARCS GPIO loopback smoke test:
+
+```sh
+west build -p always -b listenai_arcs_evb tests/zephyr/gpio_loopback -d build/openlisa_arcs_gpio_loopback
+```
+
+Default wiring is `GPIOA4` output to `GPIOA5` input. Override
+`out-gpios`/`in-gpios` in an overlay when using another board revision or
+fixture.
 
 ## ARCS Driver Focus
 

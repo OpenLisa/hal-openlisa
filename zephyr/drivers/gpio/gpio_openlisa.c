@@ -3,6 +3,7 @@
 #define DT_DRV_COMPAT listenai_openlisa_gpio
 
 #include <errno.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <zephyr/device.h>
@@ -11,15 +12,24 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
 
+#include <openlisa/clock.h>
 #include <openlisa/gpio.h>
+#include <openlisa/iomux.h>
 
 typedef void (*gpio_openlisa_irq_config_func_t)(void);
 
 struct gpio_openlisa_config {
 	struct gpio_driver_config common;
 	volatile struct openlisa_gpio_regs *regs;
+	volatile struct openlisa_clock_regs *clock;
+	volatile uint32_t *pinmux;
+	volatile uint32_t *aon_pinmux;
 	gpio_openlisa_irq_config_func_t irq_config_func;
+	uint32_t clock_gate_mask;
 	uint32_t pin_count;
+	uint8_t pinmux_function;
+	uint8_t aon_pinmux_function;
+	bool pinmux_enabled;
 };
 
 struct gpio_openlisa_data {
@@ -64,6 +74,51 @@ static enum openlisa_gpio_pull gpio_openlisa_pull_from_flags(gpio_flags_t flags)
 	}
 
 	return OPENLISA_GPIO_PULL_NONE;
+}
+
+static enum openlisa_iomux_pull gpio_openlisa_iomux_pull_from_hal(
+	enum openlisa_gpio_pull pull)
+{
+	switch (pull) {
+	case OPENLISA_GPIO_PULL_UP:
+		return OPENLISA_IOMUX_PULL_UP;
+	case OPENLISA_GPIO_PULL_DOWN:
+		return OPENLISA_IOMUX_PULL_DOWN;
+	case OPENLISA_GPIO_PULL_NONE:
+	default:
+		return OPENLISA_IOMUX_PULL_NONE;
+	}
+}
+
+static int gpio_openlisa_configure_pinmux(
+	const struct gpio_openlisa_config *config,
+	gpio_pin_t pin,
+	enum openlisa_gpio_pull pull)
+{
+	int32_t ret;
+
+	if (!config->pinmux_enabled || (config->pinmux == NULL)) {
+		return 0;
+	}
+
+	if (config->aon_pinmux != NULL) {
+		ret = openlisa_iomux_set_function(&config->aon_pinmux[pin],
+						  config->aon_pinmux_function);
+		if (ret != OPENLISA_OK) {
+			return gpio_openlisa_to_errno(ret);
+		}
+	}
+
+	ret = openlisa_iomux_set_function(&config->pinmux[pin],
+					  config->pinmux_function);
+	if (ret != OPENLISA_OK) {
+		return gpio_openlisa_to_errno(ret);
+	}
+
+	ret = openlisa_iomux_set_pull(&config->pinmux[pin],
+				      gpio_openlisa_iomux_pull_from_hal(pull));
+
+	return gpio_openlisa_to_errno(ret);
 }
 
 static int gpio_openlisa_configure(const struct device *dev, gpio_pin_t pin,
@@ -114,8 +169,11 @@ static int gpio_openlisa_configure(const struct device *dev, gpio_pin_t pin,
 	}
 
 	key = k_spin_lock(&data->lock);
-	ret = gpio_openlisa_to_errno(openlisa_gpio_configure_pin(
-		config->regs, pin, config->pin_count, &hal_cfg));
+	ret = gpio_openlisa_configure_pinmux(config, pin, hal_cfg.pull);
+	if (ret == 0) {
+		ret = gpio_openlisa_to_errno(openlisa_gpio_configure_pin(
+			config->regs, pin, config->pin_count, &hal_cfg));
+	}
 	k_spin_unlock(&data->lock, key);
 
 	return ret;
@@ -304,6 +362,16 @@ static DEVICE_API(gpio, gpio_openlisa_api) = {
 static int gpio_openlisa_init(const struct device *dev)
 {
 	const struct gpio_openlisa_config *config = dev->config;
+	int32_t ret;
+
+	if ((config->clock != NULL) && (config->clock_gate_mask != 0U)) {
+		ret = openlisa_clock_set_gate(config->clock,
+					      OPENLISA_ARCS_PERI_CLK_CFG6,
+					      config->clock_gate_mask, true);
+		if (ret != OPENLISA_OK) {
+			return gpio_openlisa_to_errno(ret);
+		}
+	}
 
 	openlisa_gpio_disable_interrupts(config->regs, UINT32_MAX);
 	openlisa_gpio_clear_interrupts(config->regs, UINT32_MAX);
@@ -313,20 +381,78 @@ static int gpio_openlisa_init(const struct device *dev)
 	return 0;
 }
 
+#define GPIO_OPENLISA_DT_REGS(inst) \
+	((volatile struct openlisa_gpio_regs *)DT_INST_REG_ADDR_BY_NAME_OR(inst, gpio, \
+									   DT_INST_REG_ADDR(inst)))
+
+#define GPIO_OPENLISA_DT_REG_SIZE(inst) \
+	DT_INST_REG_SIZE_BY_NAME_OR(inst, gpio, DT_INST_REG_SIZE(inst))
+
+#define GPIO_OPENLISA_DT_CLOCK(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, clock_cfg), \
+		    ((volatile struct openlisa_clock_regs *) \
+		     DT_INST_REG_ADDR_BY_NAME(inst, clock_cfg)), \
+		    (NULL))
+
+#define GPIO_OPENLISA_DT_PINMUX(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, pinmux), \
+		    ((volatile uint32_t *)DT_INST_REG_ADDR_BY_NAME(inst, pinmux)), \
+		    (NULL))
+
+#define GPIO_OPENLISA_DT_AON_PINMUX(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, aon_pinmux), \
+		    ((volatile uint32_t *)DT_INST_REG_ADDR_BY_NAME(inst, aon_pinmux)), \
+		    (NULL))
+
+#define GPIO_OPENLISA_CLOCK_ASSERT(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, clock_cfg), \
+		    (BUILD_ASSERT(DT_INST_REG_SIZE_BY_NAME(inst, clock_cfg) >= \
+				  sizeof(struct openlisa_clock_regs), \
+				  "OpenLISA GPIO clock-cfg reg size is too small");), \
+		    ())
+
+#define GPIO_OPENLISA_PINMUX_ASSERT(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, pinmux), \
+		    (BUILD_ASSERT(DT_INST_REG_SIZE_BY_NAME(inst, pinmux) >= \
+				  (DT_INST_PROP(inst, ngpios) * sizeof(uint32_t)), \
+				  "OpenLISA GPIO pinmux reg size is too small");), \
+		    ())
+
+#define GPIO_OPENLISA_AON_PINMUX_ASSERT(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, aon_pinmux), \
+		    (BUILD_ASSERT(DT_INST_REG_SIZE_BY_NAME(inst, aon_pinmux) >= \
+				  (DT_INST_PROP(inst, ngpios) * sizeof(uint32_t)), \
+				  "OpenLISA GPIO AON pinmux reg size is too small");), \
+		    ())
+
 #define GPIO_OPENLISA_INIT(inst)						\
-	BUILD_ASSERT(DT_INST_REG_SIZE(inst) >= sizeof(struct openlisa_gpio_regs), \
+	BUILD_ASSERT(GPIO_OPENLISA_DT_REG_SIZE(inst) >=			\
+		     sizeof(struct openlisa_gpio_regs),			\
 		     "OpenLISA GPIO reg size is smaller than the HAL register map"); \
 	BUILD_ASSERT(DT_INST_PROP(inst, ngpios) > 0,			\
 		     "OpenLISA GPIO ngpios must be greater than zero");	\
 	BUILD_ASSERT(DT_INST_PROP(inst, ngpios) <= 32,			\
 		     "OpenLISA GPIO supports at most 32 pins per port");	\
+	GPIO_OPENLISA_CLOCK_ASSERT(inst)					\
+	GPIO_OPENLISA_PINMUX_ASSERT(inst)				\
+	GPIO_OPENLISA_AON_PINMUX_ASSERT(inst)				\
 	static void gpio_openlisa_irq_config_func_##inst(void);		\
 	static struct gpio_openlisa_data gpio_openlisa_data_##inst;	\
 	static const struct gpio_openlisa_config gpio_openlisa_config_##inst = { \
 		.common = GPIO_COMMON_CONFIG_FROM_DT_INST(inst),	\
-		.regs = (volatile struct openlisa_gpio_regs *)DT_INST_REG_ADDR(inst), \
+		.regs = GPIO_OPENLISA_DT_REGS(inst),			\
+		.clock = GPIO_OPENLISA_DT_CLOCK(inst),			\
+		.pinmux = GPIO_OPENLISA_DT_PINMUX(inst),		\
+		.aon_pinmux = GPIO_OPENLISA_DT_AON_PINMUX(inst),	\
 		.irq_config_func = gpio_openlisa_irq_config_func_##inst,	\
+		.clock_gate_mask = DT_INST_PROP_OR(inst, clock_gate_mask, 0), \
 		.pin_count = DT_INST_PROP(inst, ngpios),		\
+		.pinmux_function = DT_INST_PROP_OR(inst, pinmux_function, \
+						   OPENLISA_IOMUX_FUNC_GPIO), \
+		.aon_pinmux_function = DT_INST_PROP_OR(inst,		\
+						       aon_pinmux_function, \
+						       OPENLISA_IOMUX_AON_FUNC_NORMAL), \
+		.pinmux_enabled = DT_INST_REG_HAS_NAME(inst, pinmux),	\
 	};								\
 	DEVICE_DT_INST_DEFINE(inst, gpio_openlisa_init, NULL,		\
 			      &gpio_openlisa_data_##inst,		\
