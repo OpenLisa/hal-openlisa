@@ -8,3 +8,8 @@
 - `test-openlisa-host.md`: 运行 OpenLISA host CTest。
 - `test-openlisa-zephyr.md`: 运行 OpenLISA Zephyr module 构建验证。
 - `build-openlisa-hello-world.md`: 构建不依赖 Zephyr 的 OpenLISA HAL hello_world 样例。
+
+## 项目文档
+
+- `../../docs/architecture.md`: OpenLISA HAL、裸机样例、RTOS 集成层边界。
+- `../../docs/development.md`: 开发流程、验证矩阵和提交前检查清单。

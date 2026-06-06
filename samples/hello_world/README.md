@@ -4,6 +4,9 @@ Standalone bare-metal CMake sample for ARCS and VenusA bring-up. It builds the
 OpenLISA HAL, emits a bootable image header, configures UART0 at 115200 8N1, and
 prints a hello_world banner.
 
+This sample is not an RTOS port. It is a hardware smoke test for the HAL core and
+for boot image tooling before Zephyr or a future NuttX integration is involved.
+
 ## Build
 
 ```sh

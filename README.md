@@ -1,31 +1,52 @@
 # hal-openlisa
 
-RTOS-neutral HAL module for LISTENAI SoC series. The same low-level HAL is
-intended to be consumed by Zephyr first and by NuttX later.
+OpenLISA is a reusable low-level HAL workspace for LISTENAI SoC series. Its
+scope is broader than a single RTOS module:
+
+- RTOS-neutral HAL library for register-level drivers and SoC helpers.
+- Standalone bare-metal samples for early hardware bring-up.
+- RTOS adapter and driver layers for Zephyr now and NuttX later.
 
 ## Supported SoCs Series
 
 - Listenai ARCS Series
 - Listenai VenusA Series
 
-## Reference Sources
+## Project Model
 
-Driver migration should use externally provided vendor reference sources. Do
-not commit local machine paths or product-specific source-tree locations into
-this HAL module.
+The project is split into three layers:
+
+- **HAL core**: `include/openlisa/`, `src/`, and `soc/`. This layer must stay
+  RTOS-neutral and must not call Zephyr, NuttX, or board application APIs.
+- **Standalone samples**: `samples/`. These are small bare-metal programs used
+  to validate image layout, startup, clocks, pinmux, and polling drivers before
+  an RTOS is involved.
+- **RTOS integration**: `port/`, `zephyr/`, and `dts/`. These layers translate
+  RTOS APIs and devicetree or board configuration into HAL calls.
+
+See [docs/architecture.md](docs/architecture.md) for ownership boundaries and
+[docs/development.md](docs/development.md) for development and verification
+rules.
 
 ## Layout
 
-- `include/openlisa/`: public RTOS-neutral HAL interfaces.
-- `src/`: common HAL and platform dispatch code.
-- `soc/arcs/`: ARCS-specific register and driver implementation.
-- `soc/venusa/`: VenusA-specific register and driver implementation.
-- `samples/hello_world/`: standalone bare-metal CMake sample for hardware
-  bring-up without an RTOS.
-- `tools/`: reusable host tools for HAL-oriented build flows.
-- `port/zephyr/`: Zephyr glue for interrupts, timing and future clock/reset
-  integration.
-- `.agents/`: local agent rules for future driver migration work.
+| Path | Role |
+| --- | --- |
+| `include/openlisa/` | Public RTOS-neutral HAL interfaces. |
+| `src/` | Common HAL implementation and platform dispatch. |
+| `soc/arcs/` | ARCS-specific HAL implementation. |
+| `soc/venusa/` | VenusA-specific HAL implementation. |
+| `samples/hello_world/` | Standalone bare-metal CMake sample for hardware bring-up. |
+| `tools/` | Host tools used by HAL build flows. |
+| `port/zephyr/` | Zephyr platform glue used by HAL code. |
+| `zephyr/` | Zephyr module integration and drivers. |
+| `dts/` | Devicetree bindings used by RTOS integrations. |
+| `tests/` | Host and Zephyr-facing HAL tests. |
+| `.agents/` | Local agent rules and reusable command docs. |
+
+Future NuttX integration should use the same split: RTOS glue under `port/`
+and RTOS driver entry points under a dedicated integration directory, while
+shared register logic remains in the HAL core.
 
 ## Zephyr Integration
 
@@ -60,3 +81,21 @@ cmake --build build/hello_venusa
 
 The output binary is `openlisa_hello_world.bin` in the selected build
 directory. Flash it at offset `0x0` and use a 115200 baud UART terminal.
+
+## Verification
+
+Common checks:
+
+```sh
+cmake -S . -B build/host-tests -DOPENLISA_ENABLE_TESTS=ON
+cmake --build build/host-tests
+ctest --test-dir build/host-tests --output-on-failure
+```
+
+Reusable command recipes are stored in `.agents/commands/`.
+
+## Source Hygiene
+
+Driver migration may use externally provided reference material, but committed
+files must not include local absolute paths or reference-tree names. Keep
+documentation, tests, and sample commands reproducible from this repository.
