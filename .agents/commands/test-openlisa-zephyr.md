@@ -37,4 +37,18 @@ west build -b native_sim modules/hal/openlisa/tests/zephyr/uart_polling -d <buil
 
 ## Expected Result
 
-Zephyr build 通过，并生成 `modules/hal_openlisa/zephyr/drivers/serial/libopenlisa_uart_driver.a`。
+Zephyr build 通过，OpenLISA UART wrapper 并入 Zephyr `drivers__serial`，同时生成 `modules/hal_openlisa/libopenlisa_hal.a`。
+
+## Hello World Board Smoke
+
+验证两个 SoC 的最小 Zephyr board、SoC、devicetree、serial console 与 HAL module
+集成是否可构建：
+
+```sh
+west build -b listenai_arcs_evb zephyr/samples/hello_world -d <build-dir> --pristine=always
+west build -b listenai_venusa_evb zephyr/samples/hello_world -d <build-dir> --pristine=always
+```
+
+## Expected Result
+
+两个 board 的 `hello_world` 构建均通过，并生成 `zephyr/zephyr.elf`。
