@@ -216,6 +216,7 @@ int32_t openlisa_gpio_configure_interrupt(
 		regs->intr_enable &= ~mask;
 		regs->intr_status = mask;
 	} else {
+		regs->intr_status = mask;
 		regs->intr_enable |= mask;
 	}
 

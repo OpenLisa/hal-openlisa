@@ -152,6 +152,7 @@ static void test_interrupts(void)
 	assert((regs.intr_enable & 0x200) != 0);
 	assert(((regs.intr_mode[1] >> 4) & OPENLISA_GPIO_INTR_MODE_MASK) ==
 	       OPENLISA_GPIO_INTERRUPT_RISING_EDGE);
+	assert(regs.intr_status == 0x200);
 
 	assert(openlisa_gpio_configure_interrupt(
 		       &regs, 9, 32, OPENLISA_GPIO_INTERRUPT_NONE) ==
