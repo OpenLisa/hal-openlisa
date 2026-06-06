@@ -34,6 +34,7 @@ change touches shared logic.
 | Change Type | Recommended Checks |
 | --- | --- |
 | HAL register logic | Host CTest through `OPENLISA_ENABLE_TESTS=ON`. |
+| GPIO wrapper or binding | Host GPIO tests plus ARCS Zephyr `hello_world` with GPIO enabled. |
 | UART polling wrapper | Host UART tests plus Zephyr UART polling sample. |
 | Standalone sample | Build `samples/hello_world` for `arcs` and `venusa`; flash hardware when available. |
 | Image header tooling | Python syntax check and binary comparison against the reference algorithm. |
@@ -61,6 +62,13 @@ cmake --build build/hello_venusa
 ```
 
 Reusable command recipes live under `.agents/commands/`.
+
+## ARCS Driver Focus
+
+ARCS is the first target for full peripheral migration. Keep each driver slice
+small enough to review and verify, and follow the order in
+`docs/arcs-driver-roadmap.md` unless hardware bring-up exposes a higher-priority
+dependency.
 
 ## Commit Policy
 

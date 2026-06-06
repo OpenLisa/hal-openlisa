@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config GPIO_OPENLISA
+	bool "OpenLISA GPIO driver"
+	default y
+	depends on GPIO
+	depends on DT_HAS_LISTENAI_OPENLISA_GPIO_ENABLED
+	help
+	  Enable the Zephyr GPIO driver for OpenLISA GPIO controllers.

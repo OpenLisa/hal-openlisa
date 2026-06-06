@@ -10,6 +10,7 @@ if(DEFINED ZEPHYR_BASE)
   zephyr_library_include_directories(include)
   zephyr_library_sources(
     src/openlisa_hal.c
+    src/openlisa_gpio.c
     src/openlisa_platform.c
     src/openlisa_uart.c
   )
@@ -26,6 +27,7 @@ if(DEFINED ZEPHYR_BASE)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_ARCS soc/arcs)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_VENUSA soc/venusa)
   add_subdirectory_ifdef(CONFIG_OPENLISA_HAL_ZEPHYR_PORT port/zephyr)
+  add_subdirectory_ifdef(CONFIG_GPIO_OPENLISA zephyr/drivers/gpio)
   add_subdirectory_ifdef(CONFIG_UART_OPENLISA zephyr/drivers/serial)
   return()
 endif()
@@ -38,6 +40,7 @@ set_property(CACHE OPENLISA_SOC PROPERTY STRINGS "" arcs venusa)
 
 add_library(openlisa_hal STATIC
   src/openlisa_hal.c
+  src/openlisa_gpio.c
   src/openlisa_platform.c
   src/openlisa_uart.c
 )

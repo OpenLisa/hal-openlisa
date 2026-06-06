@@ -24,9 +24,10 @@ The project is split into three layers:
 - **RTOS integration**: `port/`, `zephyr/`, and `dts/`. These layers translate
   RTOS APIs and devicetree or board configuration into HAL calls.
 
-See [docs/architecture.md](docs/architecture.md) for ownership boundaries and
+See [docs/architecture.md](docs/architecture.md) for ownership boundaries,
 [docs/development.md](docs/development.md) for development and verification
-rules.
+rules, and [docs/arcs-driver-roadmap.md](docs/arcs-driver-roadmap.md) for the
+ARCS-first driver migration order.
 
 ## Layout
 
@@ -66,6 +67,10 @@ CONFIG_OPENLISA_HAL_VENUSA=y
 
 The HAL should not call Zephyr APIs directly from SoC driver code. Use
 `openlisa_platform_*()` wrappers so the same driver can be reused by NuttX.
+
+Current Zephyr coverage includes ARCS boot, system timer, UART polling, and
+GPIO basic I/O wiring. New peripheral work should land for ARCS first, then be
+extended to VenusA when the shared HAL shape is stable.
 
 ## Standalone Sample
 
