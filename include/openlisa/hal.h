@@ -9,6 +9,7 @@
 #include <openlisa/mmio.h>
 #include <openlisa/platform.h>
 #include <openlisa/soc.h>
+#include <openlisa/timer.h>
 #include <openlisa/types.h>
 #include <openlisa/uart.h>
 #include <openlisa/version.h>

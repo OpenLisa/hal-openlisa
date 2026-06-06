@@ -14,6 +14,7 @@ if(DEFINED ZEPHYR_BASE)
     src/openlisa_gpio.c
     src/openlisa_iomux.c
     src/openlisa_platform.c
+    src/openlisa_timer.c
     src/openlisa_uart.c
     src/openlisa_watchdog.c
   )
@@ -47,6 +48,7 @@ add_library(openlisa_hal STATIC
   src/openlisa_gpio.c
   src/openlisa_iomux.c
   src/openlisa_platform.c
+  src/openlisa_timer.c
   src/openlisa_uart.c
   src/openlisa_watchdog.c
 )
