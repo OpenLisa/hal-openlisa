@@ -80,7 +80,7 @@ set(OPENLISA_FLASH_SIZE "8M")
 set(OPENLISA_STACK_SIZE "4096")
 
 configure_file(
-  linker/openlisa_hello_world.ld.in
+  linker/openlisa_hello_world.ld
   ${CMAKE_CURRENT_BINARY_DIR}/openlisa_hello_world.ld
   @ONLY
 )
