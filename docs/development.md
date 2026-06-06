@@ -36,7 +36,7 @@ change touches shared logic.
 | HAL register logic | Host CTest through `OPENLISA_ENABLE_TESTS=ON`. |
 | GPIO wrapper or binding | Host GPIO/clock/IOMUX tests plus ARCS Zephyr `hello_world` and GPIO loopback builds. |
 | UART polling wrapper | Host UART tests plus Zephyr UART polling sample. |
-| Standalone sample | Build `samples/hello_world` for `arcs` and `venusa`; flash hardware when available. |
+| Standalone sample | Build `samples/hello_world` and relevant `samples/peripherals/*` samples for `arcs` and `venusa`; flash hardware when available. |
 | Image header tooling | Python syntax check and binary comparison against the reference algorithm. |
 | Zephyr integration | Build Zephyr `hello_world` for both supported boards. |
 | Documentation only | `git diff --check` and source hygiene scan. |
@@ -59,6 +59,16 @@ cmake --build build/hello_arcs
 
 cmake -S samples/hello_world -B build/hello_venusa -DOPENLISA_SOC=venusa
 cmake --build build/hello_venusa
+```
+
+Standalone GPIO sample:
+
+```sh
+cmake -S samples/peripherals/gpio -B build/gpio_arcs -DOPENLISA_SOC=arcs
+cmake --build build/gpio_arcs
+
+cmake -S samples/peripherals/gpio -B build/gpio_venusa -DOPENLISA_SOC=venusa
+cmake --build build/gpio_venusa
 ```
 
 Reusable command recipes live under `.agents/commands/`.

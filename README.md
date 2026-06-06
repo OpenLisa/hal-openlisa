@@ -38,7 +38,8 @@ tracked in [docs/arcs-ip-inventory.md](docs/arcs-ip-inventory.md).
 | `src/` | Common HAL implementation and platform dispatch. |
 | `soc/arcs/` | ARCS-specific HAL implementation. |
 | `soc/venusa/` | VenusA-specific HAL implementation. |
-| `samples/hello_world/` | Standalone bare-metal CMake sample for hardware bring-up. |
+| `samples/hello_world/` | Standalone bare-metal CMake sample for UART and boot bring-up. |
+| `samples/peripherals/gpio/` | Standalone bare-metal GPIO loopback sample. |
 | `tools/` | Host tools used by HAL build flows. |
 | `port/zephyr/` | Zephyr platform glue used by HAL code. |
 | `zephyr/` | Zephyr module integration and drivers. |
@@ -88,6 +89,16 @@ cmake --build build/hello_venusa
 
 The output binary is `openlisa_hello_world.bin` in the selected build
 directory. Flash it at offset `0x0` and use a 115200 baud UART terminal.
+
+Build the RTOS-free GPIO peripheral sample with plain CMake:
+
+```sh
+cmake -S samples/peripherals/gpio -B build/gpio_arcs -DOPENLISA_SOC=arcs
+cmake --build build/gpio_arcs
+```
+
+The ARCS GPIO sample drives PA4 and samples PA5. Connect PA4 to PA5 before
+flashing `openlisa_gpio_sample.bin` at offset `0x0`.
 
 ## Verification
 
