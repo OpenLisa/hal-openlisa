@@ -1,0 +1,22 @@
+# Copyright (c) 2026 LISTENAI
+# SPDX-License-Identifier: Apache-2.0
+
+if OPENLISA_HAL_VENUSA
+
+config OPENLISA_HAL_VENUSA_HART_ID
+	int "VenusA hart id"
+	default 1
+	range 0 1
+	help
+	  Logical VenusA hart id used by shared HAL code. Use 0 for AP and 1
+	  for CP unless a board port documents another mapping.
+
+config OPENLISA_HAL_VENUSA_PSRAM_INIT
+	bool "Enable VenusA PSRAM init support"
+	default y
+
+config OPENLISA_HAL_VENUSA_CLOCK_INIT
+	bool "Enable VenusA clock init support"
+	default y
+
+endif # OPENLISA_HAL_VENUSA

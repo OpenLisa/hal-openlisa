@@ -1,0 +1,4 @@
+name: hal_openlisa
+build:
+  cmake: .
+  kconfig: Kconfig

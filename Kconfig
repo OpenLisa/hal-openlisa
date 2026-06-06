@@ -1,0 +1,48 @@
+# Copyright (c) 2026 LISTENAI
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig OPENLISA_HAL
+	bool "LISTENAI OpenLISA HAL"
+	help
+	  Enable the RTOS-neutral HAL used by LISTENAI ARCS and VenusA SoCs.
+	  Zephyr drivers should depend on this symbol when they call into
+	  modules/hal/openlisa.
+
+if OPENLISA_HAL
+
+choice OPENLISA_HAL_SOC
+	prompt "OpenLISA SoC family"
+	default OPENLISA_HAL_SOC_NONE
+	help
+	  Select the SoC family whose low-level register and driver support is
+	  compiled into the HAL module.
+
+config OPENLISA_HAL_SOC_NONE
+	bool "No SoC family selected"
+
+config OPENLISA_HAL_ARCS
+	bool "LISTENAI ARCS Series"
+
+config OPENLISA_HAL_VENUSA
+	bool "LISTENAI VenusA Series"
+
+endchoice
+
+config OPENLISA_HAL_ZEPHYR_PORT
+	bool "Enable Zephyr platform glue"
+	default y
+	depends on OPENLISA_HAL_ARCS || OPENLISA_HAL_VENUSA
+	help
+	  Provide Zephyr-backed platform operations such as interrupt enable,
+	  interrupt lock and busy-wait delay. SoC drivers should use the
+	  OpenLISA platform API instead of calling Zephyr APIs directly.
+
+config OPENLISA_HAL_ZEPHYR_PORT_INIT_PRIORITY
+	int "Zephyr platform glue init priority"
+	default 30
+	depends on OPENLISA_HAL_ZEPHYR_PORT
+
+rsource "soc/arcs/Kconfig"
+rsource "soc/venusa/Kconfig"
+
+endif # OPENLISA_HAL
