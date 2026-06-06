@@ -53,6 +53,14 @@ extern "C" {
 #define OPENLISA_UART_CMD_TX_FIFO_RESET (1U << 7)
 #define OPENLISA_UART_CMD_RX_CPU_RTS (1U << 5)
 
+#define OPENLISA_UART_CLOCK_CFG_SOURCE_SELECT (1U << 0)
+#define OPENLISA_UART_CLOCK_CFG_ENABLE (1U << 1)
+#define OPENLISA_UART_CLOCK_CFG_DIV_M_SHIFT 2
+#define OPENLISA_UART_CLOCK_CFG_DIV_M_MASK (0x3ffU << OPENLISA_UART_CLOCK_CFG_DIV_M_SHIFT)
+#define OPENLISA_UART_CLOCK_CFG_DIV_N_SHIFT 12
+#define OPENLISA_UART_CLOCK_CFG_DIV_N_MASK (0x1ffU << OPENLISA_UART_CLOCK_CFG_DIV_N_SHIFT)
+#define OPENLISA_UART_CLOCK_CFG_DIV_LOAD (1U << 21)
+
 struct openlisa_uart_regs {
 	volatile uint32_t ctrl;
 	volatile uint32_t status;
@@ -63,6 +71,10 @@ struct openlisa_uart_regs {
 	volatile uint32_t cmd_set;
 	volatile uint32_t cmd_clr;
 	volatile uint32_t auto_baud;
+};
+
+struct openlisa_uart_clock_regs {
+	volatile uint32_t cfg;
 };
 
 enum openlisa_uart_data_bits {
@@ -106,6 +118,14 @@ int32_t openlisa_uart_apply_config(volatile struct openlisa_uart_regs *regs,
 int32_t openlisa_uart_compute_divider(uint32_t input_clock_hz,
 				      uint32_t baudrate,
 				      struct openlisa_uart_divider *divider);
+int32_t openlisa_uart_apply_clock_divider(
+	volatile struct openlisa_uart_clock_regs *clock,
+	const struct openlisa_uart_divider *divider);
+int32_t openlisa_uart_configure_baudrate(
+	volatile struct openlisa_uart_regs *regs,
+	volatile struct openlisa_uart_clock_regs *clock,
+	uint32_t input_clock_hz,
+	uint32_t baudrate);
 void openlisa_uart_enable(volatile struct openlisa_uart_regs *regs, bool enable);
 void openlisa_uart_reset_fifos(volatile struct openlisa_uart_regs *regs);
 uint32_t openlisa_uart_tx_fifo_space(volatile const struct openlisa_uart_regs *regs);

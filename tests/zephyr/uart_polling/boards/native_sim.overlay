@@ -4,8 +4,17 @@
 
 	openlisa_uart0: serial@10000000 {
 		compatible = "listenai,openlisa-uart";
-		reg = <0x10000000 0x1000>;
+		reg = <0x10000000 0x1000>, <0x20000000 0x4>;
+		reg-names = "uart", "clock_cfg";
+		clock-frequency = <24000000>;
 		current-speed = <115200>;
+		status = "okay";
+	};
+
+	openlisa_uart1: serial@10001000 {
+		compatible = "listenai,openlisa-uart";
+		reg = <0x10001000 0x1000>;
+		current-speed = <9600>;
 		status = "okay";
 	};
 };

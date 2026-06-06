@@ -14,6 +14,8 @@
 
 struct uart_openlisa_config {
 	volatile struct openlisa_uart_regs *regs;
+	volatile struct openlisa_uart_clock_regs *clock;
+	uint32_t input_clock_hz;
 };
 
 struct uart_openlisa_data {
@@ -137,11 +139,26 @@ static int uart_openlisa_set_config(const struct device *dev,
 {
 	const struct uart_openlisa_config *config = dev->config;
 	struct openlisa_uart_config hal_cfg;
+	struct openlisa_uart_divider divider = { 0 };
 	int ret;
 
 	ret = uart_openlisa_to_hal_config(cfg, &hal_cfg);
 	if (ret < 0) {
 		return ret;
+	}
+
+	if ((config->clock != NULL) && (config->input_clock_hz != 0U)) {
+		ret = openlisa_uart_compute_divider(config->input_clock_hz,
+						    cfg->baudrate, &divider);
+		if (ret != OPENLISA_OK) {
+			return uart_openlisa_to_errno(ret);
+		}
+
+		hal_cfg.use_divisor_16 = (divider.divisor == 16U);
+		ret = openlisa_uart_apply_clock_divider(config->clock, &divider);
+		if (ret != OPENLISA_OK) {
+			return uart_openlisa_to_errno(ret);
+		}
 	}
 
 	return uart_openlisa_to_errno(openlisa_uart_apply_config(config->regs, &hal_cfg));
@@ -241,9 +258,31 @@ static DEVICE_API(uart, uart_openlisa_driver_api) = {
 		    (UART_CFG_FLOW_CTRL_RTS_CTS), \
 		    (UART_CFG_FLOW_CTRL_NONE))
 
+#define UART_OPENLISA_DT_REGS(inst) \
+	((volatile struct openlisa_uart_regs *)DT_INST_REG_ADDR_BY_NAME_OR(inst, uart, \
+									   DT_INST_REG_ADDR(inst)))
+
+#define UART_OPENLISA_DT_REG_SIZE(inst) \
+	DT_INST_REG_SIZE_BY_NAME_OR(inst, uart, DT_INST_REG_SIZE(inst))
+
+#define UART_OPENLISA_DT_CLOCK(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, clock_cfg), \
+		    ((volatile struct openlisa_uart_clock_regs *) \
+		     DT_INST_REG_ADDR_BY_NAME(inst, clock_cfg)), \
+		    (NULL))
+
+#define UART_OPENLISA_CLOCK_ASSERT(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, clock_cfg), \
+		    (BUILD_ASSERT(DT_INST_REG_SIZE_BY_NAME(inst, clock_cfg) >= \
+				  sizeof(struct openlisa_uart_clock_regs), \
+				  "OpenLISA UART clock-cfg reg size is too small");), \
+		    ())
+
 #define UART_OPENLISA_INIT(inst)						\
-	BUILD_ASSERT(DT_INST_REG_SIZE(inst) >= sizeof(struct openlisa_uart_regs),	\
+	BUILD_ASSERT(UART_OPENLISA_DT_REG_SIZE(inst) >=			\
+		     sizeof(struct openlisa_uart_regs),			\
 		     "OpenLISA UART reg size is smaller than the HAL register map");	\
+	UART_OPENLISA_CLOCK_ASSERT(inst)					\
 	static struct uart_openlisa_data uart_openlisa_data_##inst = {		\
 		.uart_cfg = {							\
 			.baudrate = DT_INST_PROP(inst, current_speed),		\
@@ -256,7 +295,9 @@ static DEVICE_API(uart, uart_openlisa_driver_api) = {
 		},								\
 	};									\
 	static const struct uart_openlisa_config uart_openlisa_config_##inst = {	\
-		.regs = (volatile struct openlisa_uart_regs *)DT_INST_REG_ADDR(inst),	\
+		.regs = UART_OPENLISA_DT_REGS(inst),				\
+		.clock = UART_OPENLISA_DT_CLOCK(inst),				\
+		.input_clock_hz = DT_INST_PROP_OR(inst, clock_frequency, 0),	\
 	};									\
 	DEVICE_DT_INST_DEFINE(inst, uart_openlisa_init, NULL,			\
 			      &uart_openlisa_data_##inst,			\

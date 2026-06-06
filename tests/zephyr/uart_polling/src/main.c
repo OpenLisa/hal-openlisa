@@ -5,9 +5,13 @@
 #include <zephyr/drivers/uart.h>
 
 #define OPENLISA_UART_NODE DT_NODELABEL(openlisa_uart0)
+#define OPENLISA_UART_NO_CLOCK_NODE DT_NODELABEL(openlisa_uart1)
 
 BUILD_ASSERT(DT_NODE_HAS_STATUS(OPENLISA_UART_NODE, okay));
 BUILD_ASSERT(DT_NODE_HAS_COMPAT(OPENLISA_UART_NODE, listenai_openlisa_uart));
+BUILD_ASSERT(DT_NODE_HAS_STATUS(OPENLISA_UART_NO_CLOCK_NODE, okay));
+BUILD_ASSERT(DT_NODE_HAS_COMPAT(OPENLISA_UART_NO_CLOCK_NODE,
+				listenai_openlisa_uart));
 
 int main(void)
 {

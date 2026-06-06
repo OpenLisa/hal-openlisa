@@ -3,8 +3,8 @@
 #include <openlisa/platform.h>
 #include <openlisa/uart.h>
 
-#define OPENLISA_UART_MAX_DIV_M 1024U
-#define OPENLISA_UART_MAX_DIV_N 1024U
+#define OPENLISA_UART_CLOCK_DIV_M_MAX 1023U
+#define OPENLISA_UART_CLOCK_DIV_N_MAX 511U
 
 static uint32_t gcd_u32(uint32_t a, uint32_t b)
 {
@@ -69,12 +69,15 @@ static int32_t compute_divider_for_mode(uint32_t input_clock_hz,
 		return OPENLISA_ERROR_UNSUPPORTED;
 	}
 
-	if (m > OPENLISA_UART_MAX_DIV_M) {
-		n = nearest_n(n, m, OPENLISA_UART_MAX_DIV_N - 1U);
+	if (m > OPENLISA_UART_CLOCK_DIV_M_MAX) {
+		n = nearest_n(n, m, OPENLISA_UART_CLOCK_DIV_M_MAX);
 		if (n == 0U) {
 			return OPENLISA_ERROR_UNSUPPORTED;
 		}
-		m = OPENLISA_UART_MAX_DIV_M - 1U;
+		if (n > OPENLISA_UART_CLOCK_DIV_N_MAX) {
+			n = OPENLISA_UART_CLOCK_DIV_N_MAX;
+		}
+		m = OPENLISA_UART_CLOCK_DIV_M_MAX;
 	}
 
 	actual = (uint64_t)n * input_clock_hz / m;
@@ -112,6 +115,69 @@ int32_t openlisa_uart_compute_divider(uint32_t input_clock_hz,
 	}
 
 	*divider = (error16 < error4) ? div16 : div4;
+
+	return OPENLISA_OK;
+}
+
+int32_t openlisa_uart_apply_clock_divider(
+	volatile struct openlisa_uart_clock_regs *clock,
+	const struct openlisa_uart_divider *divider)
+{
+	uint32_t cfg;
+
+	if ((clock == NULL) || (divider == NULL) ||
+	    (divider->m == 0U) || (divider->m > OPENLISA_UART_CLOCK_DIV_M_MAX) ||
+	    (divider->n == 0U) || (divider->n > OPENLISA_UART_CLOCK_DIV_N_MAX)) {
+		return OPENLISA_ERROR_PARAMETER;
+	}
+
+	if ((divider->divisor != 4U) && (divider->divisor != 16U)) {
+		return OPENLISA_ERROR_UNSUPPORTED;
+	}
+
+	cfg = clock->cfg;
+	cfg &= ~(OPENLISA_UART_CLOCK_CFG_DIV_M_MASK |
+		 OPENLISA_UART_CLOCK_CFG_DIV_N_MASK |
+		 OPENLISA_UART_CLOCK_CFG_DIV_LOAD);
+	clock->cfg = cfg;
+
+	cfg |= (divider->m << OPENLISA_UART_CLOCK_CFG_DIV_M_SHIFT) |
+	       (divider->n << OPENLISA_UART_CLOCK_CFG_DIV_N_SHIFT) |
+	       OPENLISA_UART_CLOCK_CFG_DIV_LOAD;
+	clock->cfg = cfg;
+
+	return OPENLISA_OK;
+}
+
+int32_t openlisa_uart_configure_baudrate(
+	volatile struct openlisa_uart_regs *regs,
+	volatile struct openlisa_uart_clock_regs *clock,
+	uint32_t input_clock_hz,
+	uint32_t baudrate)
+{
+	struct openlisa_uart_divider divider = { 0 };
+	uint32_t ctrl;
+	int32_t ret;
+
+	if ((regs == NULL) || (clock == NULL)) {
+		return OPENLISA_ERROR_PARAMETER;
+	}
+
+	ret = openlisa_uart_compute_divider(input_clock_hz, baudrate, &divider);
+	if (ret != OPENLISA_OK) {
+		return ret;
+	}
+
+	ret = openlisa_uart_apply_clock_divider(clock, &divider);
+	if (ret != OPENLISA_OK) {
+		return ret;
+	}
+
+	ctrl = regs->ctrl & ~OPENLISA_UART_CTRL_DIVISOR_MODE;
+	if (divider.divisor == 16U) {
+		ctrl |= OPENLISA_UART_CTRL_DIVISOR_MODE;
+	}
+	regs->ctrl = ctrl;
 
 	return OPENLISA_OK;
 }

@@ -10,5 +10,15 @@ properties:
   reg:
     required: true
 
+  reg-names:
+    description: |
+      Use "uart" for the UART controller register block and optional
+      "clock_cfg" for the UART clock divider configuration register.
+
+  clock-frequency:
+    description: |
+      Input clock frequency used to calculate the UART divider when the
+      optional "clock_cfg" register block is present.
+
   current-speed:
     required: true

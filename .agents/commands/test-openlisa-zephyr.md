@@ -28,7 +28,8 @@ Zephyr build 通过，并生成 `modules/hal_openlisa/libopenlisa_hal.a`。
 
 ## UART Polling Wrapper
 
-验证 Zephyr serial polling wrapper 与 devicetree binding：
+验证 Zephyr serial polling wrapper、devicetree binding，以及可选 `clock_cfg`
+UART 分频配置路径：
 
 ```sh
 west build -b native_sim modules/hal/openlisa/tests/zephyr/uart_polling -d <build-dir> --pristine=always
