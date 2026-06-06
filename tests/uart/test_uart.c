@@ -130,6 +130,15 @@ static void test_clock_divider_register_encoding(void)
 	assert(openlisa_uart_apply_clock_divider(&clock, &div) == OPENLISA_OK);
 	assert(clock.cfg == expected);
 
+	clock.cfg = OPENLISA_UART_CLOCK_CFG_SOURCE_SELECT;
+	expected = OPENLISA_UART_CLOCK_CFG_SOURCE_SELECT |
+		   OPENLISA_UART_CLOCK_CFG_ENABLE |
+		   (17U << OPENLISA_UART_CLOCK_CFG_DIV_M_SHIFT) |
+		   (9U << OPENLISA_UART_CLOCK_CFG_DIV_N_SHIFT) |
+		   OPENLISA_UART_CLOCK_CFG_DIV_LOAD;
+	assert(openlisa_uart_apply_clock_divider(&clock, &div) == OPENLISA_OK);
+	assert(clock.cfg == expected);
+
 	div.m = 0;
 	assert(openlisa_uart_apply_clock_divider(&clock, &div) ==
 	       OPENLISA_ERROR_PARAMETER);
@@ -149,9 +158,7 @@ static void test_clock_divider_register_encoding(void)
 static void test_configure_baudrate_programs_clock(void)
 {
 	struct openlisa_uart_regs regs = { 0 };
-	struct openlisa_uart_clock_regs clock = {
-		.cfg = OPENLISA_UART_CLOCK_CFG_ENABLE,
-	};
+	struct openlisa_uart_clock_regs clock = { 0 };
 	struct openlisa_uart_divider div = { 0 };
 	uint32_t cfg;
 
@@ -166,6 +173,7 @@ static void test_configure_baudrate_programs_clock(void)
 	assert(((cfg & OPENLISA_UART_CLOCK_CFG_DIV_N_MASK) >>
 		OPENLISA_UART_CLOCK_CFG_DIV_N_SHIFT) == div.n);
 	assert((cfg & OPENLISA_UART_CLOCK_CFG_DIV_LOAD) != 0);
+	assert((cfg & OPENLISA_UART_CLOCK_CFG_ENABLE) != 0);
 
 	if (div.divisor == 16U) {
 		assert((regs.ctrl & OPENLISA_UART_CTRL_DIVISOR_MODE) != 0);

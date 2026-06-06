@@ -14,6 +14,8 @@ properties:
     description: |
       Use "uart" for the UART controller register block and optional
       "clock_cfg" for the UART clock divider configuration register.
+      Use optional "pinmux" and "aon_pinmux" register blocks for board
+      console pin function selection.
 
   clock-frequency:
     description: |
@@ -22,3 +24,19 @@ properties:
 
   current-speed:
     required: true
+
+  rx-pin:
+    type: int
+    description: RX pin index relative to the selected pinmux register block.
+
+  tx-pin:
+    type: int
+    description: TX pin index relative to the selected pinmux register block.
+
+  pinmux-function:
+    type: int
+    description: Function select value written to RX and TX pinmux entries.
+
+  aon-pinmux-function:
+    type: int
+    description: Function select value written to optional AON pinmux entries.

@@ -3,6 +3,7 @@
 #define DT_DRV_COMPAT listenai_openlisa_uart
 
 #include <errno.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -15,7 +16,14 @@
 struct uart_openlisa_config {
 	volatile struct openlisa_uart_regs *regs;
 	volatile struct openlisa_uart_clock_regs *clock;
+	volatile uint32_t *pinmux;
+	volatile uint32_t *aon_pinmux;
 	uint32_t input_clock_hz;
+	uint8_t rx_pin;
+	uint8_t tx_pin;
+	uint8_t pinmux_function;
+	uint8_t aon_pinmux_function;
+	bool pinmux_enabled;
 };
 
 struct uart_openlisa_data {
@@ -164,11 +172,43 @@ static int uart_openlisa_set_config(const struct device *dev,
 	return uart_openlisa_to_errno(openlisa_uart_apply_config(config->regs, &hal_cfg));
 }
 
+static void uart_openlisa_configure_pin(volatile uint32_t *pinmux,
+					uint8_t pin, uint8_t function)
+{
+	uint32_t value;
+
+	value = pinmux[pin];
+	value &= ~0x1fU;
+	value |= function & 0x1fU;
+	pinmux[pin] = value;
+}
+
+static void uart_openlisa_configure_pinmux(const struct uart_openlisa_config *config)
+{
+	if (!config->pinmux_enabled || (config->pinmux == NULL)) {
+		return;
+	}
+
+	if (config->aon_pinmux != NULL) {
+		uart_openlisa_configure_pin(config->aon_pinmux, config->rx_pin,
+					    config->aon_pinmux_function);
+		uart_openlisa_configure_pin(config->aon_pinmux, config->tx_pin,
+					    config->aon_pinmux_function);
+	}
+
+	uart_openlisa_configure_pin(config->pinmux, config->rx_pin,
+				    config->pinmux_function);
+	uart_openlisa_configure_pin(config->pinmux, config->tx_pin,
+				    config->pinmux_function);
+}
+
 static int uart_openlisa_init(const struct device *dev)
 {
 	const struct uart_openlisa_config *config = dev->config;
 	struct uart_openlisa_data *data = dev->data;
 	int ret;
+
+	uart_openlisa_configure_pinmux(config);
 
 	ret = uart_openlisa_set_config(dev, &data->uart_cfg);
 	if (ret < 0) {
@@ -271,6 +311,16 @@ static DEVICE_API(uart, uart_openlisa_driver_api) = {
 		     DT_INST_REG_ADDR_BY_NAME(inst, clock_cfg)), \
 		    (NULL))
 
+#define UART_OPENLISA_DT_PINMUX(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, pinmux), \
+		    ((volatile uint32_t *)DT_INST_REG_ADDR_BY_NAME(inst, pinmux)), \
+		    (NULL))
+
+#define UART_OPENLISA_DT_AON_PINMUX(inst) \
+	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, aon_pinmux), \
+		    ((volatile uint32_t *)DT_INST_REG_ADDR_BY_NAME(inst, aon_pinmux)), \
+		    (NULL))
+
 #define UART_OPENLISA_CLOCK_ASSERT(inst) \
 	COND_CODE_1(DT_INST_REG_HAS_NAME(inst, clock_cfg), \
 		    (BUILD_ASSERT(DT_INST_REG_SIZE_BY_NAME(inst, clock_cfg) >= \
@@ -297,7 +347,14 @@ static DEVICE_API(uart, uart_openlisa_driver_api) = {
 	static const struct uart_openlisa_config uart_openlisa_config_##inst = {	\
 		.regs = UART_OPENLISA_DT_REGS(inst),				\
 		.clock = UART_OPENLISA_DT_CLOCK(inst),				\
+		.pinmux = UART_OPENLISA_DT_PINMUX(inst),			\
+		.aon_pinmux = UART_OPENLISA_DT_AON_PINMUX(inst),		\
 		.input_clock_hz = DT_INST_PROP_OR(inst, clock_frequency, 0),	\
+		.rx_pin = DT_INST_PROP_OR(inst, rx_pin, 0),			\
+		.tx_pin = DT_INST_PROP_OR(inst, tx_pin, 0),			\
+		.pinmux_function = DT_INST_PROP_OR(inst, pinmux_function, 0),	\
+		.aon_pinmux_function = DT_INST_PROP_OR(inst, aon_pinmux_function, 0), \
+		.pinmux_enabled = DT_INST_REG_HAS_NAME(inst, pinmux),		\
 	};									\
 	DEVICE_DT_INST_DEFINE(inst, uart_openlisa_init, NULL,			\
 			      &uart_openlisa_data_##inst,			\

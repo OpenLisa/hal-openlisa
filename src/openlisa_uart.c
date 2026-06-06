@@ -143,6 +143,7 @@ int32_t openlisa_uart_apply_clock_divider(
 
 	cfg |= (divider->m << OPENLISA_UART_CLOCK_CFG_DIV_M_SHIFT) |
 	       (divider->n << OPENLISA_UART_CLOCK_CFG_DIV_N_SHIFT) |
+	       OPENLISA_UART_CLOCK_CFG_ENABLE |
 	       OPENLISA_UART_CLOCK_CFG_DIV_LOAD;
 	clock->cfg = cfg;
 
