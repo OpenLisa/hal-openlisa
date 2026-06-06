@@ -15,6 +15,7 @@ if(DEFINED ZEPHYR_BASE)
     src/openlisa_iomux.c
     src/openlisa_platform.c
     src/openlisa_uart.c
+    src/openlisa_watchdog.c
   )
 
   zephyr_library_compile_definitions_ifdef(
@@ -47,6 +48,7 @@ add_library(openlisa_hal STATIC
   src/openlisa_iomux.c
   src/openlisa_platform.c
   src/openlisa_uart.c
+  src/openlisa_watchdog.c
 )
 target_include_directories(openlisa_hal PUBLIC include)
 
