@@ -16,6 +16,10 @@
 *.gch
 *.pch
 
+# Python cache
+__pycache__/
+*.py[cod]
+
 # Libraries
 *.lib
 *.a
