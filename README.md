@@ -27,7 +27,8 @@ The project is split into three layers:
 See [docs/architecture.md](docs/architecture.md) for ownership boundaries,
 [docs/development.md](docs/development.md) for development and verification
 rules, and [docs/arcs-driver-roadmap.md](docs/arcs-driver-roadmap.md) for the
-ARCS-first driver migration order.
+ARCS-first driver migration order. Known ARCS IP origins and reuse guidance are
+tracked in [docs/arcs-ip-inventory.md](docs/arcs-ip-inventory.md).
 
 ## Layout
 

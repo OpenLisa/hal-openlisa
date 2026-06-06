@@ -13,6 +13,8 @@ clean HAL plus RTOS integration layer.
   codes.
 - Each driver should start with host-testable register helpers before adding an
   RTOS wrapper.
+- Standard IP blocks should reuse proven RTOS driver models where possible.
+  See `docs/arcs-ip-inventory.md` for known IP origins and reuse guidance.
 
 ## Current ARCS Status
 
@@ -28,12 +30,15 @@ clean HAL plus RTOS integration layer.
 1. GPIO basic I/O and interrupt callbacks.
 2. IOMUX and pin configuration helpers.
 3. Clock/reset control needed by shared peripheral drivers.
-4. Timers and watchdogs.
-5. I2C, SPI, and UART interrupt-driven extensions.
+4. Timers and watchdogs, starting with SP804-compatible dual timer behavior.
+5. Andes IP wrappers for I2C and SPI, plus UART interrupt-driven extensions.
 6. DMA and DMA-backed peripheral paths.
-7. Flash, SD/MMC, and persistent storage support.
-8. ADC, audio, sensor, and display-oriented peripherals.
-9. Crypto, TRNG, efuse, mailbox, and power-management blocks.
+7. ATCSPI200-derived flash/QSPI paths and Faraday SD/MMC support.
+8. USB MUSB integration after clocks, PHY, and mode selection are clear.
+9. ADC, audio, sensor, and display-oriented peripherals.
+10. Crypto, TRNG, efuse, mailbox, and power-management blocks.
+11. Wireless blocks after transport, firmware loading, and stack boundaries are
+    explicitly defined.
 
 ## Acceptance Criteria
 
