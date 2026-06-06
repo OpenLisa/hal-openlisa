@@ -8,6 +8,7 @@
 - `test-openlisa-host.md`: 运行 OpenLISA host CTest。
 - `test-openlisa-zephyr.md`: 运行 OpenLISA Zephyr module 构建验证。
 - `build-openlisa-hello-world.md`: 构建不依赖 Zephyr 的 OpenLISA HAL hello_world 样例。
+- `bringup-openlisa-arcs.md`: ARCS Zephyr smoke 镜像构建、烧录、串口抓取和 J-Link cJTAG 调试流程。
 
 ## 项目文档
 
